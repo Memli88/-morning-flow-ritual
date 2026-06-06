@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Morning Flow Ritual</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #090d17;
+      --bg2: #10182b;
+      --glass: rgba(22, 29, 47, 0.72);
+      --glass-strong: rgba(18, 24, 39, 0.88);
+      --border: rgba(255,255,255,0.08);
+      --accent: #78a6ff;
+      --accent2: #f2a0b7;
+      --text: #f6f7fb;
+      --muted: #9aa4bc;
+      --dim: #6d7894;
+      --safe-top: env(safe-area-inset-top);
+      --safe-bottom: env(safe-area-inset-bottom);
+      --shadow: 0 12px 32px rgba(0,0,0,0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top, rgba(50,80,150,0.22) 0%, rgba(11,15,26,0) 35%),
+        linear-gradient(180deg, #0b1020 0%, #090d17 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr auto;
+      gap: 14px;
+      padding:
+        calc(var(--safe-top) + 14px)
+        16px
+        calc(var(--safe-bottom) + 14px);
+      position: relative;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(120,166,255,0.12), transparent 30%),
+        radial-gradient(circle at 80% 30%, rgba(242,160,183,0.10), transparent 30%);
+      filter: blur(10px);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      z-index: 1;
+    }
+
+    .hero {
+      z-index: 1;
+    }
+
+    .title {
+      margin: 0 0 6px;
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.7px;
+    }
+
+    .timer {
+      font-size: 90px;
+      line-height: 0.95;
+      font-weight: 800;
+      letter-spacing: -4px;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      z-index: 1;
+    }
+
+    .summary-card {
+      padding: 18px;
+    }
+
+    .summary {
+      font-size: 17px;
+      line-height: 1.48;
+      color: #e6eaf4;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent2);
+      background: rgba(242,160,183,0.12);
+      border: 1px solid rgba(242,160,183,0.24);
+    }
+
+    .steps-card {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .steps-head {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .steps-scroll {
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 18px 18px;
+      mask-image: linear-gradient(to bottom, black 92%, transparent 100%);
+    }
+
+    .steps-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .steps li {
+      position: relative;
+      padding-left: 34px;
+      margin-bottom: 18px;
+      font-size: 16px;
+      line-height: 1.45;
+      color: #dfe4ee;
+    }
+
+    .steps li::before {
+      content: attr(data-index);
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+      z-index: 1;
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 8px;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bg {
+      height: 7px;
+      width: 100%;
+      background: rgba(255,255,255,0.09);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6f98ff, #8fb6ff);
+      box-shadow: 0 0 18px rgba(111,152,255,0.25);
+      transition: width 0.25s ease;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.94);
+    }
+
+    .btn-small {
+      width: 56px;
+      height: 56px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-main {
+      width: 84px;
+      height: 84px;
+      background: white;
+      box-shadow: 0 14px 34px rgba(120,166,255,0.28);
+    }
+
+    .btn-small svg {
+      fill: white;
+      opacity: 0.9;
+    }
+
+    .btn-main svg {
+      fill: #0a1020;
+    }
+
+    .btn-label {
+      color: white;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 12px;
+      color: var(--dim);
+      min-height: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    video#awakeVideo {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+      pointer-events: none;
+      left: -9999px;
+      top: -9999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="ambient-glow"></div>
+
+    <div class="topbar">
+      <span id="phase">Awaken</span>
+      <span id="counter">1 / 19</span>
+    </div>
+
+    <div class="hero">
+      <h1 class="title" id="title">Tapping + Gentle Bounce</h1>
+      <div class="timer" id="timer">00:40</div>
+    </div>
+
+    <div class="card summary-card">
+      <div class="summary" id="summary">
+        Tap chest, ribs, underarms, belly, and groin while softly bouncing through the knees.
+      </div>
+      <div class="chip" id="tag">Lymphatic Wake-Up</div>
+    </div>
+
+    <div class="card steps-card">
+      <div class="steps-head">How to Perform</div>
+      <div class="steps-scroll" id="stepsScroll">
+        <ul class="steps" id="steps"></ul>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="progress-wrap">
+        <div class="time-row">
+          <span id="elapsedLabel">00:00</span>
+          <span id="totalLabel">15:00</span>
+        </div>
+        <div class="progress-bg">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-small" id="prevBtn" aria-label="Previous">
+          <svg width="24" height="24" viewBox="0 0 24 24">
+            <path d="M6 18V6h2v12H6zm3.5-6L18 6v12l-8.5-6z"/>
+          </svg>
+        </button>
+
+        <button class="btn btn-main" id="playPauseBtn" aria-label="Play or Pause">
+          <svg id="playIcon" width="32" height="32" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="pauseIcon" class="hidden" width="32" height="32" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+        </button>
+
+        <button class="btn btn-small" id="nextBtn" aria-label="Next">
+          <svg width="24" height="24" viewBox="0 0 24 24">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+          </svg>
+        </button>
+
+        <button class="btn btn-small" id="skip15Btn" aria-label="Skip 15 seconds">
+          <span class="btn-label">+15</span>
+        </button>
+      </div>
+
+      <div class="status" id="awakeStatus">Ready</div>
+    </div>
+  </div>
+
+  <video id="awakeVideo" playsinline muted loop preload="auto">
+    <source src="silent-awake.mp4" type="video/mp4" />
+  </video>
+
+  <script>
+    const routine = [
+      {
+        phase: "Awaken",
+        title: "Tapping + Gentle Bounce",
+        duration: 40,
+        tag: "Lymphatic Wake-Up",
+        summary: "Tap chest, ribs, underarms, belly, and groin while softly bouncing through the knees.",
+        steps: [
+          "Stand tall with soft knees and relaxed shoulders.",
+          "Tap chest, collarbones, ribs, underarms, belly, and groin.",
+          "Add a light bounce through the knees and heels.",
+          "Keep the jaw soft and the breath easy."
+        ]
+      },
+      {
+        phase: "Awaken",
+        title: "Standing Spirals + Arm Sweep",
+        duration: 40,
+        tag: "Fascial Mobility",
+        summary: "Open the side body and spiral gently through the torso to wake up the fascia.",
+        steps: [
+          "Sweep arms up on the inhale.",
+          "Exhale into a gentle twist to one side.",
+          "Return to center and switch sides.",
+          "Add a side bend and let the ribs expand."
+        ]
+      },
+      {
+        phase: "Awaken",
+        title: "Shoulder Rolls + Deep Exhale",
+        duration: 20,
+        tag: "Reset",
+        summary: "Release the neck, jaw, and upper chest before seated spinal work.",
+        steps: [
+          "Roll shoulders up, back, and down.",
+          "Take 3 slow deep exhales through the mouth.",
+          "Relax the face and widen the collarbones."
+        ]
+      },
+      {
+        phase: "Ignite",
+        title: "Seated Spinal Flex",
+        duration: 50,
+        tag: "Kundalini-Inspired",
+        summary: "Use rhythmic breath and spinal movement to awaken energy through the body.",
+        steps: [
+          "Sit cross-legged with hands on knees or shins.",
+          "Inhale chest forward and gently arch.",
+          "Exhale and round the spine back.",
+          "Keep the motion smooth and steady."
+        ]
+      },
+      {
+        phase: "Ignite",
+        title: "Shoulder Shrugs with Breath",
+        duration: 25,
+        tag: "Energy Lift",
+        summary: "Lift and release trapped tension with breath-coordinated shoulder action.",
+        steps: [
+          "Inhale shoulders up toward the ears.",
+          "Exhale and drop them fully.",
+          "Repeat briskly without forcing."
+        ]
+      },
+      {
+        phase: "Ignite",
+        title: "Seated Twist + Heart Lift",
+        duration: 25,
+        tag: "Spinal Wake-Up",
+        summary: "Rotate through the upper spine and expand the front body.",
+        steps: [
+          "Twist gently to the right and lengthen upward.",
+          "Return to center and repeat left.",
+          "Keep the belly softly engaged."
+        ]
+      },
+      {
+        phase: "Power",
+        title: "DB Snatch Left",
+        duration: 40,
+        tag: "Power Lift",
+        summary: "Drive through the hips and guide one dumbbell overhead with control.",
+        steps: [
+          "Hold one dumbbell in the left hand.",
+          "Hinge slightly and load the hips.",
+          "Drive up and bring the bell overhead.",
+          "Lower smoothly and repeat."
+        ]
+      },
+      {
+        phase: "Power",
+        title: "Transition Breath",
+        duration: 15,
+        tag: "Recovery",
+        summary: "Stand tall, breathe, and reset before switching sides.",
+        steps: [
+          "Inhale through the nose.",
+          "Exhale and drop the shoulders.",
+          "Prepare for the right side."
+        ]
+      },
+      {
+        phase: "Power",
+        title: "DB Snatch Right",
+        duration: 40,
+        tag: "Power Lift",
+        summary: "Repeat on the right with grounded feet and strong hip drive.",
+        steps: [
+          "Hold one dumbbell in the right hand.",
+          "Hinge slightly with chest open.",
+          "Drive from the hips to overhead.",
+          "Lower with control."
+        ]
+      },
+      {
+        phase: "Power",
+        title: "Transition Breath",
+        duration: 15,
+        tag: "Recovery",
+        summary: "Catch your breath and lengthen through the spine.",
+        steps: [
+          "Stand tall and inhale deeply.",
+          "Exhale slowly and relax the jaw."
+        ]
+      },
+      {
+        phase: "Power",
+        title: "Sumo Hold + Bicep Curl",
+        duration: 40,
+        tag: "Ground + Sculpt",
+        summary: "Stay grounded in a wide squat while curling with steady control.",
+        steps: [
+          "Step wide with toes slightly turned out.",
+          "Sit into a strong sumo hold.",
+          "Curl one or two dumbbells without shrugging.",
+          "Keep the spine long and chest open."
+        ]
+      },
+      {
+        phase: "Power",
+        title: "Transition Breath",
+        duration: 15,
+        tag: "Recovery",
+        summary: "Release the legs and soften before the floor core work.",
+        steps: [
+          "Stand up and shake out the legs.",
+          "Inhale wide into the ribs.",
+          "Exhale fully."
+        ]
+      },
+      {
+        phase: "Power",
+        title: "Dead Bug Narrow Press",
+        duration: 40,
+        tag: "Core + Press",
+        summary: "A safer morning core press variation to activate the trunk without overloading the neck.",
+        steps: [
+          "Lie on your back with knees in tabletop.",
+          "Press low back gently into the floor.",
+          "Hold dumbbells over chest and perform a narrow press.",
+          "Keep ribs down and neck relaxed."
+        ]
+      },
+      {
+        phase: "Reset",
+        title: "Forward Fold Recovery",
+        duration: 30,
+        tag: "Down-Regulate",
+        summary: "Release the spine and soften the nervous system after the power block.",
+        steps: [
+          "Come to standing and fold forward.",
+          "Hold opposite elbows and sway gently.",
+          "Breathe into the back body."
+        ]
+      },
+      {
+        phase: "Reset",
+        title: "Hypopressive Prep Breaths",
+        duration: 50,
+        tag: "Core Reset",
+        summary: "Prepare the diaphragm, ribs, and posture for the breath-out core reset.",
+        steps: [
+          "Place hands on thighs or hinge slightly forward.",
+          "Inhale into the side ribs.",
+          "Exhale fully and empty the lungs.",
+          "Recover softly."
+        ]
+      },
+      {
+        phase: "Reset",
+        title: "Hypopressive Holds",
+        duration: 70,
+        tag: "Deep Core",
+        summary: "Perform several rounds of exhale, apnea, and rib expansion without inhaling.",
+        steps: [
+          "Take a normal inhale.",
+          "Exhale everything out.",
+          "Hold the breath out and expand the ribs.",
+          "Release and recover calmly."
+        ]
+      },
+      {
+        phase: "Flow",
+        title: "Wave Flow: Child’s Pose to Cobra",
+        duration: 80,
+        tag: "Spinal Flow",
+        summary: "Reconnect movement and breath in a smooth spinal wave.",
+        steps: [
+          "Start in child’s pose.",
+          "Roll forward through tabletop or plank.",
+          "Melt into cobra with the heart open.",
+          "Exhale back through the hips."
+        ]
+      },
+      {
+        phase: "Seal",
+        title: "Breath of Joy",
+        duration: 50,
+        tag: "Energize",
+        summary: "Lift your mood and circulation with expansive rhythmic breathing.",
+        steps: [
+          "Take 3 short inhales as the arms rise in stages.",
+          "Exhale and release through the mouth.",
+          "Keep the motion light and buoyant."
+        ]
+      },
+      {
+        phase: "Seal",
+        title: "Stillness + Intention",
+        duration: 65,
+        tag: "Integration",
+        summary: "Stand quietly, gather the energy, and set the tone for the day.",
+        steps: [
+          "Stand or sit in stillness.",
+          "Soften your gaze or close the eyes.",
+          "Place hands over heart.",
+          "Choose one clear intention."
+        ]
+      }
+    ];
+
+    const phaseEl = document.getElementById("phase");
+    const counterEl = document.getElementById("counter");
+    const titleEl = document.getElementById("title");
+    const timerEl = document.getElementById("timer");
+    const summaryEl = document.getElementById("summary");
+    const tagEl = document.getElementById("tag");
+    const stepsEl = document.getElementById("steps");
+    const stepsScroll = document.getElementById("stepsScroll");
+    const progressFillEl = document.getElementById("progressFill");
+    const elapsedLabelEl = document.getElementById("elapsedLabel");
+    const totalLabelEl = document.getElementById("totalLabel");
+    const awakeStatusEl = document.getElementById("awakeStatus");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const awakeVideo = document.getElementById("awakeVideo");
+
+    let currentIdx = 0;
+    let timeLeft = routine[0].duration;
+    let isPlaying = false;
+    let intervalId = null;
+    let wakeLock = null;
+    let audioCtx = null;
+
+    const totalSeconds = routine.reduce((sum, item) => sum + item.duration, 0);
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateUI(resetScroll = true) {
+      const item = routine[currentIdx];
+      phaseEl.textContent = item.phase;
+      counterEl.textContent = `${currentIdx + 1} / ${routine.length}`;
+      titleEl.textContent = item.title;
+      summaryEl.textContent = item.summary;
+      tagEl.textContent = item.tag;
+
+      stepsEl.innerHTML = "";
+      item.steps.forEach((step, i) => {
+        const li = document.createElement("li");
+        li.setAttribute("data-index", i + 1);
+        li.textContent = step;
+        stepsEl.appendChild(li);
+      });
+
+      if (resetScroll) stepsScroll.scrollTop = 0;
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      timerEl.textContent = formatTime(timeLeft);
+
+      const elapsedBefore = routine
+        .slice(0, currentIdx)
+        .reduce((sum, item) => sum + item.duration, 0);
+
+      const elapsed = elapsedBefore + (routine[currentIdx].duration - timeLeft);
+      const percent = (elapsed / totalSeconds) * 100;
+
+      progressFillEl.style.width = `${percent}%`;
+      elapsedLabelEl.textContent = formatTime(elapsed);
+      totalLabelEl.textContent = formatTime(totalSeconds);
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function tone({ freq = 880, duration = 0.12, volume = 0.03, delay = 0, type = "sine" }) {
+      if (!audioCtx) return;
+      const start = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    function playStartBeep() {
+      tone({ freq: 920, duration: 0.12, volume: 0.035, type: "sine" });
+    }
+
+    function playEndBeeps() {
+      tone({ freq: 660, duration: 0.09, volume: 0.03, delay: 0.00, type: "sine" });
+      tone({ freq: 660, duration: 0.09, volume: 0.03, delay: 0.18, type: "sine" });
+      tone({ freq: 660, duration: 0.09, volume: 0.03, delay: 0.36, type: "sine" });
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLock = await navigator.wakeLock.request("screen");
+          awakeStatusEl.textContent = "Wake Lock Active";
+          wakeLock.addEventListener("release", () => {
+            awakeStatusEl.textContent = "Wake Lock Released";
+          });
+        } else {
+          awakeStatusEl.textContent = "Wake Lock Unsupported · Video Fallback";
+        }
+      } catch (e) {
+        awakeStatusEl.textContent = "Wake Lock Unavailable · Video Fallback";
+      }
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    async function startVideoFallback() {
+      try {
+        await awakeVideo.play();
+        if (!("wakeLock" in navigator)) {
+          awakeStatusEl.textContent = "Video Fallback Active";
+        }
+      } catch (e) {}
+    }
+
+    function stopVideoFallback() {
+      try {
+        awakeVideo.pause();
+        awakeVideo.currentTime = 0;
+      } catch (e) {}
+    }
+
+    async function enableAwakeMode() {
+      await requestWakeLock();
+      await startVideoFallback();
+    }
+
+    async function disableAwakeMode() {
+      await releaseWakeLock();
+      stopVideoFallback();
+      awakeStatusEl.textContent = "Ready";
+    }
+
+    function pauseTimer() {
+      isPlaying = false;
+      clearInterval(intervalId);
+      playIcon.classList.remove("hidden");
+      pauseIcon.classList.add("hidden");
+      disableAwakeMode();
+    }
+
+    function finishRoutine() {
+      pauseTimer();
+      timeLeft = 0;
+      updateTimerDisplay();
+      awakeStatusEl.textContent = "Complete";
+    }
+
+    function goToStep(index, beepStart = false) {
+      currentIdx = Math.max(0, Math.min(index, routine.length - 1));
+      timeLeft = routine[currentIdx].duration;
+      updateUI(true);
+      if (beepStart) playStartBeep();
+    }
+
+    function nextStep(auto = false) {
+      playEndBeeps();
+
+      if (currentIdx < routine.length - 1) {
+        setTimeout(() => {
+          goToStep(currentIdx + 1, true);
+        }, auto ? 420 : 0);
+      } else {
+        finishRoutine();
+      }
+    }
+
+    async function startTimer() {
+      if (isPlaying) return;
+
+      initAudio();
+      await enableAwakeMode();
+
+      isPlaying = true;
+      playIcon.classList.add("hidden");
+      pauseIcon.classList.remove("hidden");
+      playStartBeep();
+
+      intervalId = setInterval(() => {
+        if (timeLeft > 1) {
+          timeLeft--;
+          updateTimerDisplay();
+        } else {
+          timeLeft = 0;
+          updateTimerDisplay();
+          nextStep(true);
+        }
+      }, 1000);
+    }
+
+    playPauseBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (currentIdx < routine.length - 1) {
+        initAudio();
+        nextStep(false);
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentIdx > 0) {
+        initAudio();
+        goToStep(currentIdx - 1, true);
+      }
+    });
+
+    document.getElementById("skip15Btn").addEventListener("click", () => {
+      timeLeft = Math.max(0, timeLeft - 15);
+      updateTimerDisplay();
+    });
+
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "visible" && isPlaying) {
+        await requestWakeLock();
+      }
+    });
+
+    updateUI(true);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+</body>
+</html>
